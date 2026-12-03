@@ -34,10 +34,12 @@ end
 
 def parse_scholar_profile(html)
   table = Nokogiri::HTML(html).at_css('#gsc_rsb_st')
-  year = table&.css('thead th')&.last&.text&.strip&.match(/\ASince (\d{4})\z/)&.[](1)
-  raise ArgumentError, 'citation table missing from the profile' unless year
+  raise ArgumentError, 'citation table missing from the profile' unless table
 
-  rows = table.css('tbody tr').to_h do |row|
+  year = table.css('th').filter_map { |cell| cell.text.strip[/\ASince[[:space:]]+(\d{4})\z/i, 1] }.first
+  raise ArgumentError, 'citation window missing from the profile' unless year
+
+  rows = table.css('tr').to_h do |row|
     label, overall, recent = row.css('td').map { |cell| cell.text.strip }
     [label&.downcase, [overall, recent]]
   end
@@ -77,8 +79,11 @@ def fetch_scholar_metrics
     return metrics
   rescue OpenURI::HTTPError => error
     warn "#{name} unavailable (HTTP #{error.io.status.first})."
+  rescue ArgumentError => error
+    detail = name == 'Google Scholar' ? error.message : error.class
+    warn "#{name} unavailable (#{detail})."
   rescue IOError, SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError,
-         JSON::ParserError, KeyError, TypeError, ArgumentError => error
+         JSON::ParserError, KeyError, TypeError => error
     # Request errors can include the full API URL.
     warn "#{name} unavailable (#{error.class})."
   end
