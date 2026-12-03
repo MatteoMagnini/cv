@@ -7,6 +7,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 0 * * 0'
+permissions:
+  contents: write
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: false
 env:
   LATEX_ROOT: cv
 jobs:
@@ -22,50 +27,12 @@ jobs:
           ruby-version: 4.0
 
       - name: Install dependencies
-        run: |
-          gem install nokogiri
-          gem install bibtex-ruby
-          gem install open-uri
-          gem install fileutils
-          gem install mechanize
-          gem install securerandom
-          gem install fuzzy-string-match
-          gem install time
-          # Add any other gem installations or setup commands here
+        run: gem install --no-document bibtex-ruby nokogiri
 
       - name: Generate bibliometrics
-        run: |
-          set +e
-          ruby scholar_scraper.rb 2>&1 | tee scraper.log
-          STATUS=${PIPESTATUS[0]}
-          echo "----------Scraper-Log----------"
-          cat scraper.log
-          echo "----------End-of-Scraper-Log----------"
-          if grep -q "HTTP redirection loop" scraper.log; then
-            echo "⚠️ ignoring Scopus redirect loop."
-          elif grep -q "403 Forbidden" scraper.log; then
-            echo "⚠️ ignoring 403 Forbidden da Google Scholar."
-          elif [ $STATUS -ne 0 ]; then
-            echo "❌ Error in scholar_scraper.rb"
-            # exit $STATUS
-          fi
-          set -e
-        continue-on-error: true
-
-      - name: Backup fallback bibliometrics
-        run: |
-          if [ ! -f scholar.tex ]; then
-            echo "No bibliometrics found, using fallback."
-            cp scholar_fallback.tex scholar.tex
-          else
-            echo "Bibliometrics found, using existing file."
-          fi
-
-      - name: Print bibliometrics (debug purpose)
-        run: |
-          echo "----------Bibliometrics----------"
-          cat scholar.tex
-          echo "----------End-of-Bibliometrics----------"
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: ruby scholar_scraper.rb --update-fallback
 
       - name: Generate bibliography
         run: |
@@ -124,3 +91,23 @@ jobs:
           asset_path: ./publications_list.pdf
           asset_name: publications_list.pdf
           asset_content_type: application/pdf
+
+      - name: Push updated bibliometrics fallback
+        if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+        shell: bash
+        run: |
+          if git diff --quiet -- scholar_fallback.tex; then
+            exit 0
+          fi
+
+          git fetch --no-tags origin "$GITHUB_REF"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
+            echo "The branch advanced during this run. The newer revision will refresh the fallback."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- scholar_fallback.tex
+          git commit -m "chore(cv): refresh Google Scholar fallback [skip ci]"
+          git push origin "HEAD:$GITHUB_REF"

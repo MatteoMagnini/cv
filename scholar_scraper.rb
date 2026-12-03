@@ -1,99 +1,159 @@
-#! /usr/bin/env ruby
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'date'
+require 'json'
 require 'nokogiri'
-require 'net/http'
-require 'pathname'
 require 'open-uri'
 
-def random_ip
-  loop do
-    ip = [
-      rand(1..223),
-      rand(0..255),
-      rand(0..255),
-      rand(1..254)
-    ]
-    return ip.join('.') unless [10, 127, 169, 172, 192].include?(ip[0])
+SCHOLAR_ID = 'iJDPEaUAAAAJ'
+SCHOLAR_URL = "https://scholar.google.com/citations?user=#{SCHOLAR_ID}&hl=en"
+FALLBACK_FILE = 'scholar_fallback.tex'
+METRICS = [['citations', 'Citations'], ['h_index', 'h-Index'], ['i10_index', 'i10-Index']].freeze
+
+def metric_number(value)
+  number = value.to_s.strip
+  raise ArgumentError, 'invalid citation count' unless number.match?(/\A(?:\d+|\d{1,3}(?:,\d{3})+)\z/)
+
+  Integer(number.delete(','), 10)
+end
+
+def scholar_metrics(year, overall, recent)
+  overall = overall.map { |value| metric_number(value) }
+  recent = recent.map { |value| metric_number(value) }
+  unless overall.size == METRICS.size && recent.size == METRICS.size &&
+         recent.zip(overall).all? { |period, total| period <= total }
+    raise ArgumentError, 'invalid citation statistics'
   end
+
+  { year: year, overall: overall, recent: recent }
 end
 
-def random_user_agent
-  ip = random_ip
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; IP=#{ip}) " \
-  "AppleWebKit/537.36 (KHTML, like Gecko) " \
-  "Chrome/#{ip} Safari/537.36"
+def parse_scholar_profile(html)
+  table = Nokogiri::HTML(html).at_css('#gsc_rsb_st')
+  year = table&.css('thead th')&.last&.text&.strip&.match(/\ASince (\d{4})\z/)&.[](1)
+  raise ArgumentError, 'citation table missing from the profile' unless year
+
+  rows = table.css('tbody tr').to_h do |row|
+    label, overall, recent = row.css('td').map { |cell| cell.text.strip }
+    [label&.downcase, [overall, recent]]
+  end
+  overall, recent = METRICS.map { |_, label| rows.fetch(label.downcase) }.transpose
+  scholar_metrics(year, overall, recent)
 end
 
-def download_html(url)
-  URI.open(url,
-  'User-Agent' => random_user_agent,
-  'Accept-Language' => 'en-US,en;q=0.9',
-  'Accept' => 'text/html,application/xhtml+xml'
-) { |resp| Nokogiri::HTML(resp.read) }
+def parse_scholar_api(body)
+  response = JSON.parse(body)
+  rows = response.dig('cited_by', 'table') if response.is_a?(Hash)
+  raise ArgumentError, 'citation table missing from the API response' unless rows.is_a?(Array) && !rows.empty?
+
+  rows = rows.reduce({}, :merge)
+  window = rows.fetch('citations').keys.find { |key| key.match?(/\Asince_\d{4}\z/) }
+  raise ArgumentError, 'citation window missing from the API response' unless window
+
+  overall, recent = METRICS.map do |key, _|
+    row = rows.fetch(key)
+    [row.fetch('all'), row.fetch(window)]
+  end.transpose
+  scholar_metrics(window.delete_prefix('since_'), overall, recent)
 end
 
-def generate_scholar_tex
-#   scholar_url = 'https://scholar.google.com/citations?user=iJDPEaUAAAAJ&hl=en'
-  scholar_url = 'https://scholar.google.it/citations?user=iJDPEaUAAAAJ&hl=it&oi=ao'
-  scholar_page = download_html(scholar_url)
-  return false unless scholar_page
+def fetch_scholar_metrics
+  sources = []
+  key = ENV['SERPAPI_KEY'].to_s
+  unless key.empty?
+    query = URI.encode_www_form(engine: 'google_scholar_author', author_id: SCHOLAR_ID, hl: 'en', api_key: key)
+    sources << ['SerpApi', "https://serpapi.com/search.json?#{query}", method(:parse_scholar_api)]
+  end
+  sources << ['Google Scholar', SCHOLAR_URL, method(:parse_scholar_profile)]
 
-  since = scholar_page.xpath('//*[@class="gsc_rsb_sth"]')
-                      .map(&:text)
-                      .find { |text| text.include?('Since') }
+  sources.each do |name, url, parser|
+    body = URI.open(url, open_timeout: 10, read_timeout: 15, &:read)
+    metrics = parser.call(body)
+    puts "Loaded the complete citation table from #{name}."
+    return metrics
+  rescue OpenURI::HTTPError => error
+    warn "#{name} unavailable (HTTP #{error.io.status.first})."
+  rescue IOError, SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError,
+         JSON::ParserError, KeyError, TypeError, ArgumentError => error
+    # Request errors can include the full API URL.
+    warn "#{name} unavailable (#{error.class})."
+  end
+  nil
+end
 
-  cited_by = scholar_page.xpath('//*[@class="gsc_rsb_std"]').map(&:text)
-  return false unless cited_by.length >= 6
+def read_fallback_metrics(tex)
+  values = METRICS.map do |_, label|
+    tex.scan(/\\item #{Regexp.escape(label)}:\s*([\d,]+)[ \t]*$/)
+       .flatten
+  end
+  raise ArgumentError, 'expected six values in the Scholar fallback' unless values.all? { |pair| pair.size == 2 }
 
-  tex = <<-TeX
-% !TeX root = curriculum.tex
-\\textbf{\\href{#{scholar_url}}{Google Scholar metrics as of #{Time.now.strftime('%Y-%m-%d')}}}
-\\medskip
-\\centering
-\\begin{minipage}{.4\\textwidth}
-    \\begin{outerlist}
-        \\item[] Overall
-        \\begin{innerlist}
-            \\item Citations: #{cited_by[0]}
-            \\item h-Index: #{cited_by[2]}
-            \\item i10-Index: #{cited_by[4]}
-        \\end{innerlist}
-    \\end{outerlist}
-\\end{minipage}
-\\hfill
-\\begin{minipage}{.4\\textwidth}
-    \\begin{outerlist}
-        \\item[] #{since}
-        \\begin{innerlist}
-            \\item Citations: #{cited_by[1]}
-            \\item h-Index: #{cited_by[3]}
-            \\item i10-Index: #{cited_by[5]}
-        \\end{innerlist}
-    \\end{outerlist}
-\\end{minipage}
-\\vspace{1em}
+  year = tex[/\\item\[\]\s*Since (\d{4})/, 1]
+  overall, recent = values.transpose
+  scholar_metrics(year, overall, recent)
+end
+
+def metrics_grew?(live, fallback)
+  previous = fallback.fetch(:overall)
+  current = live.fetch(:overall)
+  if live[:year] == fallback[:year]
+    previous += fallback.fetch(:recent)
+    current += live.fetch(:recent)
+  end
+
+  comparisons = current.zip(previous).map { |new_value, old_value| new_value <=> old_value }
+  !comparisons.include?(-1) && comparisons.include?(1)
+end
+
+def render_metrics(metrics, date: Date.today)
+  overall = metrics.fetch(:overall)
+  recent = metrics.fetch(:recent)
+  <<~TeX
+    % !TeX root = cv.tex
+    \\textbf{\\href{#{SCHOLAR_URL.gsub('&') { '\\&' }}}{Google Scholar metrics as of #{date}}}
+    \\medskip
+    \\centering
+    \\begin{minipage}{.4\\textwidth}
+        \\begin{outerlist}
+            \\item[] Overall
+            \\begin{innerlist}
+                \\item Citations: #{overall[0]}
+                \\item h-Index: #{overall[1]}
+                \\item i10-Index: #{overall[2]}
+            \\end{innerlist}
+        \\end{outerlist}
+    \\end{minipage}
+    \\hfill
+    \\begin{minipage}{.4\\textwidth}
+        \\begin{outerlist}
+            \\item[] Since #{metrics.fetch(:year)}
+            \\begin{innerlist}
+                \\item Citations: #{recent[0]}
+                \\item h-Index: #{recent[1]}
+                \\item i10-Index: #{recent[2]}
+            \\end{innerlist}
+        \\end{outerlist}
+    \\end{minipage}
+    \\vspace{1em}
   TeX
+end
+
+if $PROGRAM_NAME == __FILE__
+  fallback = File.read(FALLBACK_FILE)
+  fallback_metrics = read_fallback_metrics(fallback)
+  live_metrics = fetch_scholar_metrics
+
+  if live_metrics
+    tex = render_metrics(live_metrics)
+    if ARGV.include?('--update-fallback') && metrics_grew?(live_metrics, fallback_metrics)
+      File.write(FALLBACK_FILE, tex)
+      puts 'Updated the bibliometrics fallback.'
+    end
+  else
+    tex = fallback
+    warn 'Using the checked-in Google Scholar metrics.'
+  end
 
   File.write('scholar.tex', tex)
-  puts "✓ 'scholar.tex' creato con successo."
-  true
-end
-
-# Retry loop in CI
-
-# If the file 'scholar.tex' exists, remove it
-File.delete('scholar.tex') if File.exist?('scholar.tex')
-
-max_attempts = 3
-attempt = 1
-until File.exist?('scholar.tex') || attempt > max_attempts
-  puts "Tentativo #{attempt} di generazione 'scholar.tex'..."
-  break if generate_scholar_tex
-
-  attempt += 1
-  sleep 30 if attempt <= max_attempts
-end
-
-unless File.exist?('scholar.tex')
-  puts "✗ Fallita la generazione di 'scholar.tex' dopo #{max_attempts} tentativi."
-  exit 1
 end
