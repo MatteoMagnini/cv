@@ -5,6 +5,9 @@ require 'date'
 require 'json'
 require 'nokogiri'
 require 'open-uri'
+require 'openssl'
+require 'socket'
+require 'timeout'
 
 SCHOLAR_ID = 'iJDPEaUAAAAJ'
 SCHOLAR_URL = "https://scholar.google.com/citations?user=#{SCHOLAR_ID}&hl=en"

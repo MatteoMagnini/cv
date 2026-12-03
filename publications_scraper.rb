@@ -3,7 +3,10 @@
 
 require 'json'
 require 'open-uri'
+require 'openssl'
+require 'socket'
 require 'tempfile'
+require 'timeout'
 require_relative 'include_missing_papers'
 require_relative 'bibtex_prettifier'
 
