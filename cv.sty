@@ -54,3 +54,19 @@ bibencoding=utf8
         {\end{compactitem}\vspace{-.6\baselineskip}}
 
 \newcommand{\EL}{\ensuremath{{\cal E\!L}}\xspace}
+
+% A five-level self-assessment scale, legible in grayscale.
+\newcount\skilldotcount
+\newcommand{\ratedskill}[2]{%
+    \mbox{\begingroup
+        \skilldotcount=0
+        \loop\ifnum\skilldotcount<5
+            \advance\skilldotcount by 1
+            \ifnum\skilldotcount>#1\relax
+                \ensuremath{\circ}%
+            \else
+                \ensuremath{\bullet}%
+            \fi
+        \repeat
+    \endgroup\enspace #2}%
+}
