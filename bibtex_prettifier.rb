@@ -1,62 +1,39 @@
+# frozen_string_literal: true
+
 require 'bibtex'
 
-# Remove 'url' if 'doi' is present
-def remove_redundant_url(bib)
-  bib.each do |entry|
-    if entry.has_field?('doi') && entry.has_field?('url')
-      entry.delete('url')
-    end
-  end
+def normalize_doi(value)
+  value.to_s.strip.downcase.sub(%r{\A(?:https?://(?:dx\.)?doi\.org/|doi:\s*)}, '')
 end
 
-def normalize_doi(doi)
-  doi.to_s.strip.downcase
-end
-
-def normalize_title(title)
-  title.to_s
-       .gsub(/[{}]/, '')        # remove braces
+def normalize_title(value)
+  value.to_s
+       .unicode_normalize(:nfkd)
        .downcase
-       .gsub(/\s+/, ' ')        # collapse whitespace
-       .strip
+       .gsub(/[^\p{Alnum}]/, '')
 end
 
-def remove_duplicates(bib)
-  seen_dois = {}
-  seen_titles = {}
-  duplicates = []
+def same_publication?(left, right)
+  left_doi = normalize_doi(left[:doi])
+  left_title = normalize_title(left[:title])
+  (!left_doi.empty? && left_doi == normalize_doi(right[:doi])) ||
+    (!left_title.empty? && left_title == normalize_title(right[:title]))
+end
 
-  bib.each do |entry|
-    doi = normalize_doi(entry['doi'])
-    title = normalize_title(entry['title'])
-
-    if !doi.empty?
-      if seen_dois.key?(doi)
-        duplicates << entry
-      else
-        seen_dois[doi] = entry
-      end
-    elsif !title.empty?
-      if seen_titles.key?(title)
-        duplicates << entry
-      else
-        seen_titles[title] = entry
-      end
+def clean_bibliography(bibliography)
+  seen = []
+  bibliography.entries.values.each do |entry|
+    if seen.any? { |existing| same_publication?(existing, entry) }
+      bibliography.delete(entry)
+    else
+      entry.delete(:url) unless normalize_doi(entry[:doi]).empty?
+      seen << entry
     end
   end
-
-  duplicates.each { |entry| bib.delete(entry) }
 end
 
-# Load BibTeX
-bibfile = "bibliography.bib"
-bib = BibTeX.open(bibfile)
-
-remove_redundant_url(bib)
-remove_duplicates(bib)
-
-# Overwrite the original file
-output_file = "bibliography.bib"
-File.open(output_file, 'w') { |f| f.write(bib.to_s) }
-
-puts "BibTeX file #{output_file} has been updated (duplicates removed)"
+if $PROGRAM_NAME == __FILE__
+  bibliography = BibTeX.open('bibliography.bib')
+  clean_bibliography(bibliography)
+  File.write('bibliography.bib', bibliography.to_s)
+end
