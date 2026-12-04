@@ -1,0 +1,66 @@
+{
+  "Amsterdam, Netherlands": [
+    52.3730796,
+    4.8924534
+  ],
+  "Bergen, Norway": [
+    60.3943055,
+    5.3259192
+  ],
+  "Bertinoro, Italy": [
+    44.148665,
+    12.134235
+  ],
+  "Bologna, Italy": [
+    44.4938203,
+    11.3426327
+  ],
+  "Esch-sur-Alzette, Luxembourg": [
+    49.4959628,
+    5.9850306
+  ],
+  "Forte di Bard, Italy": [
+    45.6080622,
+    7.7450105
+  ],
+  "Genova, Italy": [
+    44.4073,
+    8.9339
+  ],
+  "Hangzhou, China": [
+    30.2489634,
+    120.2052342
+  ],
+  "Lisbon, Portugal": [
+    38.7077507,
+    -9.1365919
+  ],
+  "London, United Kingdom": [
+    51.5074456,
+    -0.1277653
+  ],
+  "Modena, Italy": [
+    44.5384728,
+    10.9359609
+  ],
+  "Rhodes, Greece": [
+    36.4341,
+    28.2176
+  ],
+  "Santiago de Compostela, Spain": [
+    42.9064576,
+    -8.5192983
+  ],
+  "Trento, Italy": [
+    46.1029536,
+    11.1297425
+  ],
+  "Udine, Italy": [
+    46.0634632,
+    13.2358377
+  ],
+  "Valencia, Spain": [
+    39.4697065,
+    -0.3763353
+  ]
+}
