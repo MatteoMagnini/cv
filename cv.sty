@@ -57,7 +57,7 @@ bibencoding=utf8
 
 % A five-level self-assessment scale, legible in grayscale.
 \newcount\skilldotcount
-\newcommand{\ratedskill}[2]{%
+\newcommand{\skilldots}[1]{%
     \mbox{\begingroup
         \skilldotcount=0
         \loop\ifnum\skilldotcount<5
@@ -68,5 +68,7 @@ bibencoding=utf8
                 \ensuremath{\bullet}%
             \fi
         \repeat
-    \endgroup\enspace #2}%
+    \endgroup}%
 }
+
+\newcommand{\ratedskill}[2]{\mbox{\skilldots{#1}\enspace #2}}
