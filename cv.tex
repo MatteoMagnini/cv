@@ -2,6 +2,14 @@
 \usepackage{cv}
 \PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+
+% The first argument is a stable identifier used by the website.
+\newcommand{\cvtalk}[9]{%
+    \item \textbf{#8}\hfill \textbf{#2}%
+    \\#4, #5, #6%
+    \enspace\emph{(#3, #7)}%
+    \if\relax\detokenize{#9}\relax\else\\#9\fi
+}
 \addbibresource{bibliography.bib}
 
 %----------------------------------------------------------------------------------------
@@ -372,55 +380,8 @@
             \item \href{https://www.sciencedirect.com/journal/smart-health}{Smart Health (ISSN 2352-6491)}, 2026
         \end{rSubsection2}
 
-        %----------------------------------------------------------------------------------------
-        %	TALKS IN INTERNATIONAL CONFERENCES SECTION
-        %----------------------------------------------------------------------------------------
-
-        \begin{rSubsection2}{Talks in International Conferences}
-            \item 37th Italian Conference on Computational Logic (CILC 2022)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/KinsCilc2022}{KINS: Knowledge Injection via Network Structuring}
-            %
-            \item 24th International Conference on Principles and Practice of Multi-Agent Systems (PRIMA 2022)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/PsykitutorialPrima2022}{Symbolic Knowledge Injection via PSyKI. A Tutorial} (material preparation)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/PsykiPrima2022}{Symbolic Knowledge Extraction via PSyKE. A Tutorial} (material preparation)
-            %
-            \item 21st International Conference of the Italian Association for Artificial Intelligence (AIXIA 2022)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/CtlAixia2022}{Bridging Symbolic and Sub-Symbolic AI: Towards Cooperative Transfer Learning in Multi-Agent Systems}
-            %
-            \item Doctoral Consortium of the 20th International Conference on Principles of Knowledge Representation and Reasoning (KR 2023)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/SymbolicTransferLearning}{Symbolic Transfer Learning through Knowledge Manipulation Methods}
-            %
-            \item The European Conference on Artificial Intelligence (ECAI 2025)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/MagniniEcai2025ActivelyLearningTerminologies}{Actively Learning \EL Terminologies from Large Language Models}
-        \end{rSubsection2}
-
-        \begin{rSubsection2}{Other Talks}
-            \item 4rd International Workshop on EXplainable and TRAnsparent AI and Multi-Agent Systems (EXTRAAMAS 2022)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/PsykiExtraamas2022}{On the Design of PSyKI: a Platform for Symbolic Knowledge Injection into Sub-Symbolic Predictors}
-            %
-            \item 23rd Workshop From Objects to Agents (WOA 2022)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/KillWoa2022}{A view to a KILL: Knowledge Injection via Lambda Layer}
-            %
-            \item Advanced School in Artificial intelligence in Emilia Romagna 2023 (ASAI-ER 2023)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/XaiAsaiErBertinoro2023}{eXplainable Artificial Intelligence (XAI): A Gentle Introduction}
-            %
-            \item 1st Workshop on AI bias: Measurements, Mitigation, Explanation Strategies (AIMMES 2024)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/IntersectionalityAimmes2024}{Mitigating Intersectional Fairness: a Practical Approach with FaUCI}
-            %
-            \item 37th International Workshop on Description Logics (DL 2024)
-            \\\href{https://dl2024.w.uib.no/overview/}{Active Learning Ontologies from LLMS: first results}
-            %
-            \item Second AEQUITAS Workshop on Fairness and Bias in AI | co-located with ECAI 2024 (AEQUITAS 2024)
-            \\\href{https://apice.unibo.it/xwiki/bin/view/Talk/FauciAequitas2024}{Enforcing Fairness via Constraint Injection with FaUCI}
-            %
-            \item Mini-School @ 26th Workshop From Objects to Agents (WOA 2025)
-            \\\href{https://sites.google.com/view/woa2025/mini-school?}{Symbolic Knowledge Extraction and Injection: Theory and Methods}
-            %
-            \item Zhejiang University – University of Luxembourg Joint Lab on Advanced Intelligent Systems and REasoning (ZLAIRE 2026)
-            \\\href{https://www.zlaire.net/}{The New Wave of Agentic AI: Main Challenges and Research Directions}
-            %
-            \item Joint Workshop on Statistics and Knowledge Integration for Logic, Learning, Ethical Decisions, and LLMs (SKILLED-LLMs 2026)
-            \\\href{https://skilled-llms.github.io/2026/accepted/#:~:text=Systems%0AF.%20Sabbatini-,NL2UNIFOL,-%3A%20from%20Natural%20Language}{NL2UNIFOL: from Natural Language Sentences to Uniform First-Order Logic Formulae}
+        \begin{rSubsection2}{Talks and Tutorials}
+            \input{talks}
         \end{rSubsection2}
 
 
@@ -448,11 +409,13 @@
         %---------------------------------------------------------------------------------------
 
         \begin{rSubsection2}{Course Responsibility}
+            % site-id: 2027-spring-is2
             \item\textbf{Intelligent Systems 2}\hfill \textbf{Feb., 2027 $\rightarrow$ May, 2027 (scheduled)}
             \\Course coordinator and lecturer, Bachelor in Computer Science (semester 6), University of Luxembourg, Luxembourg
             \\Agency, autonomy, planning and reasoning; embodied agents, robot control and swarm robotics; generative and neuro-symbolic AI, complex systems and explainability.
             \\Lectures and simulation labs with a project on reproducible experimental evaluation. Course code: \texttt{F1\_BAINFOR-68}.
             %
+            % site-id: 2026-winter-stai
             \item\textbf{Selected Topics in Artificial Intelligence}\hfill \textbf{Sept., 2026 $\rightarrow$ Dec., 2026}
             \\Master in Information and Computer Science and Master in High Performance Computing, Esch-sur-Alzette, University of Luxembourg, Luxembourg
             \\Selected topics in Artificial Intelligence, including Generative AI, Deep Learning, Reinforcement Learning, and Neuro-Symbolic AI in a seminars format.
@@ -464,48 +427,56 @@
         %----------------------------------------------------------------------------------------
 
         \begin{rSubsection2}{Tutoring}
-            \item\textbf{Teaching assistant for the course ``Intelligent System 2'' }\hfill \textbf{Fed., 2026 $\rightarrow$ June, 2026}
+            % site-id: 2026-spring-is2
+            \item\textbf{Teaching assistant for the course ``Intelligent Systems 2'' }\hfill \textbf{Feb., 2026 $\rightarrow$ June, 2026}
             \\Bachelor in Computer Science (24 hours), University of Luxembourg, Luxembourg
             \\Knowledge of classical, modal and non-monotonic logics for knowledge representation and reasoning.
             \\Supervisor: Dr. \href{mailto:pere.pardo@uni.lu}{Pere Pardo Ventura}
             \\Course Info: \url{moodle.uni.lu/course/view.php?id=3918}
             %
+            % site-id: 2025-winter-ds
             \item\textbf{Teaching assistant for the course ``Distributed Systems'' }\hfill \textbf{Sept., 2025 $\rightarrow$ Sept., 2026}
             \\Master in Computer Science and Engineering (24 hours), Cesena, University of Bologna, Italy
             \\Asynchronous programming, distributed principles and architectures, consensus algorithms, ReSTfull web-services, containers, agent-based technologies and middlewares.
             \\Supervisor: Prof. \href{mailto:andrea.omicini@unibo.it}{Andrea Omicini}
             \\Course Info: \url{apice.unibo.it/xwiki/bin/view/Courses/Ds2526}
             %
+            % site-id: 2025-spring-finf
             \item\textbf{ Teaching assistant for the course ``Fondamenti di Informatica'' }\hfill \textbf{Feb., 2025 $\rightarrow$ June, 2025}
             \\Bachelor in Electronic Engineering (35 hours), Cesena, University of Bologna, Italy
             \\Computer architecture, representation of information, algorithms and data structures, C programming language.
             \\Supervisor: Prof. \href{mailto:roberto.casadei@unibo.it}{Roberto Casadei}
             \\Course Info: \url{virtuale.unibo.it/course/view.php?id=63744}
             %
+            % site-id: 2024-winter-ds
             \item\textbf{Teaching assistant for the course ``Distributed Systems'' }\hfill \textbf{Sept., 2024 $\rightarrow$ Sept., 2025}
             \\Master in Computer Science and Engineering (24 hours), University of Bologna, Italy
             \\Asynchronous programming, distributed principles and architectures, consensus algorithms, ReSTfull web-services, containers, agent-based technologies and middlewares.
             \\Supervisor: Prof. \href{mailto:andrea.omicini@unibo.it}{Andrea Omicini}
             \\Course Info: \url{apice.unibo.it/xwiki/bin/view/Courses/Ds2425}
             %
+            % site-id: 2023-winter-ds
             \item\textbf{ Teaching assistant for the course ``Distributed Systems'' }\hfill \textbf{Sept., 2023 $\rightarrow$ Jan., 2024}
             \\Master in Computer Science and Engineering (24 hours), University of Bologna, Italy
             \\Asynchronous programming, distributed principles and architectures, consensus algorithms, ReSTfull web-services, containers, agent-based technologies and middlewares.
             \\Supervisor: Prof. \href{mailto:andrea.omicini@unibo.it}{Andrea Omicini}
             \\Course Info: \url{apice.unibo.it/xwiki/bin/view/Courses/Ds2324}
             %
+            % site-id: 2023-spring-finf
             \item\textbf{ Teaching assistant for the course ``Fondamenti di Informatica'' }\hfill \textbf{Feb., 2023 $\rightarrow$ June, 2023}
             \\Bachelor in Electronic Engineering (35 hours), University of Bologna, Italy
             \\Computer architecture, representation of information, algorithms and data structures, C programming language.
             \\Supervisor: Prof. \href{mailto:roberto.casadei@unibo.it}{Roberto Casadei}
             \\Course Info: \url{virtuale.unibo.it/course/view.php?id=42157}
             %
+            % site-id: 2022-winter-ds
             \item\textbf{ Teaching assistant for the course ``Sistemi Distribuiti'' }\hfill \textbf{Sept., 2022 $\rightarrow$ Jan., 2023}
             \\Master in Computer Science and Engineering (24 hours), University of Bologna, Italy
             \\Asynchronous programming, distributed principles and architectures, consensus algorithms, ReSTfull web-services, containers, agent-based technologies and middlewares.
             \\Supervisor: Prof. \href{mailto:andrea.omicini@unibo.it}{Andrea Omicini}
             \\Course Info: \url{apice.unibo.it/xwiki/bin/view/Courses/Sd2223}
             %
+            % site-id: 2022-spring-finf
             \item\textbf{ Teaching assistant for the course ``Fondamenti di Informatica'' }\hfill \textbf{Feb., 2022 $\rightarrow$ June, 2022}
             \\Bachelor in Electronic Engineering (35 hours), University of Bologna, Italy
             \\Computer architecture, representation of information, algorithms and data structures, C programming language.
@@ -520,11 +491,13 @@
 
         \begin{rSubsection2}{Extra-institutional Teaching}
             %
+            % site-id: 2023-bper-data-analytics
             \item\textbf{ Teacher at professional education course }\hfill \textbf{May 5, 2023},
             \\BPER -- Data Analytics (8 hours), \href{https://www.bbs.unibo.eu/}{BBS}
             \\Talks topics: eXplainable Artificial Intelligence (XAI): A Gentle Introduction.
             \\References:  Prof. \href{mailto:andrea.omicini@unibo.it}{Andrea Omicini}
             %
+            % site-id: 2022-ifts
             \item\textbf{ Teacher at professional education course }\hfill \textbf{May 17-19, 2022}
             \\IFTS course (6 hours), \href{http://www.formart.it/home}{FORMart}
             \\Talks topics: Business Intelligence and Big Data.
