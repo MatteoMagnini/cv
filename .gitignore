@@ -282,3 +282,6 @@ TSWLatexianTemp*
 
 # Makeindex log files
 *.lpz
+
+# Generated website bibliography
+/publications.json

@@ -3,6 +3,7 @@
 
 require 'json'
 require 'open-uri'
+require 'optparse'
 require 'openssl'
 require 'socket'
 require 'tempfile'
@@ -102,9 +103,35 @@ def live_publications
   []
 end
 
+def write_publication_export(bibliography, path)
+  local_entries = Dir.glob('bibtex/*.bib').flat_map do |file|
+    BibTeX.open(file).entries.values.map { |entry| [file, entry] }
+  end
+
+  rows = bibliography.entries.values.map do |entry|
+    local = local_entries.find { |_, candidate| same_publication?(entry, candidate) }
+    fields = %i[title year journal booktitle note doi url].to_h do |field|
+      [field, entry[field]&.to_s]
+    end
+    fields.merge(
+      id: entry.key, type: entry.type, authors: entry.author&.map(&:display_order),
+      bibtex_file: local&.first
+    ).compact
+  end
+  File.write(path, JSON.pretty_generate(rows) + "\n")
+end
+
 if $PROGRAM_NAME == __FILE__
+  export_path = nil
+  OptionParser.new do |options|
+    options.on('--website-json PATH', 'Export the bibliography as JSON for the website') { |path| export_path = path }
+  end.parse!
+
+  online = live_publications
+  abort 'DBLP unavailable. Keep the last complete website snapshot and retry later.' if export_path && online.empty?
+
   bibliography = BibTeX::Bibliography.new
-  bibliography.add(*live_publications)
+  bibliography.add(*online)
   include_missing_papers(bibliography)
   clean_bibliography(bibliography)
   abort 'No publications available for the CV.' if bibliography.entries.empty?
@@ -114,5 +141,6 @@ if $PROGRAM_NAME == __FILE__
     output.close
     File.rename(output.path, 'bibliography.bib')
   end
+  write_publication_export(bibliography, export_path) if export_path
   puts "Generated bibliography.bib with #{bibliography.entries.size} publications."
 end
