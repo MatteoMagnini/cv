@@ -41,5 +41,5 @@ requires a working DBLP source so a failed refresh cannot replace a complete
 website bibliography with the local fallback.
 
 Use `online_date` (YYYY-MM-DD) in a local BibTeX entry when the first online
-publication date is known. The website uses it for the timeline and the CV
-keeps the publisher's citation year in `year`.
+publication date is known. The website uses it for the timeline.
+The `year` field carries the bibliographic year.
