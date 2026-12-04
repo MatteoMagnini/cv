@@ -110,7 +110,7 @@ def write_publication_export(bibliography, path)
 
   rows = bibliography.entries.values.map do |entry|
     local = local_entries.find { |_, candidate| same_publication?(entry, candidate) }
-    fields = %i[title year journal booktitle note doi url].to_h do |field|
+    fields = %i[title year online_date journal booktitle note doi url].to_h do |field|
       [field, entry[field]&.to_s]
     end
     fields.merge(
