@@ -9,7 +9,9 @@
     "MatteoMagnini"
   ],
   "automerge": true,
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "git-submodules": {
     "enabled": true
   },
